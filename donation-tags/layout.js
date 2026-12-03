@@ -21,5 +21,6 @@
   bottom.forEach((s,i)=>{positions[s.index]={...lower.positions[i],y:lower.positions[i].y+lowerY,scale:lower.scale,zoneY:lowerY,zoneHeight:lowerHeight};});
   return {positions,topHeight,scale:1};
  }
- globalThis.DonationLayout={layout,pack,columns,split};
+ function previewFit(width,height,availableWidth,availableHeight){const scale=Math.min(1,Math.max(1,availableWidth)/width,Math.max(1,availableHeight)/height);return {scale,width:width*scale,height:height*scale};}
+ globalThis.DonationLayout={layout,pack,columns,split,previewFit};
 })();

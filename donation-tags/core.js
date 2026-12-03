@@ -16,5 +16,13 @@
  function clearTests(board){for(const [key,items] of board.groups){const kept=items.filter(d=>!d.localTest);if(kept.length)board.groups.set(key,kept);else board.groups.delete(key);}}
  function accepts(d,c){const hit=c.exact.split(/[,\s]+/).map(Number).includes(d.count),min=d.count>=c.min;return c.mode==='all'||c.mode==='min'&&min||c.mode==='exact'&&hit||c.mode==='both'&&min&&hit||c.mode==='either'&&(min||hit);}
  class Board{constructor(){this.groups=new Map();this.serial=0;this.pendingItems=[];this.deleted=[];}get pending(){return this.pendingItems.at(-1)||null;}remove(serial,now=Date.now()){for(const [key,items] of this.groups){const item=items.find(d=>d.serial===serial);if(!item)continue;this.deleted.push({...item,deletedAt:now});const kept=items.filter(d=>d.serial!==serial);if(kept.length)this.groups.set(key,kept);else this.groups.delete(key);return true;}return false;}clear(now=Date.now()){for(const items of this.groups.values())for(const item of items)this.deleted.push({...item,deletedAt:now});this.groups.clear();}recall(c,now=Date.now()){if(!this.pending)return false;const d=this.pendingItems.pop();return this.add({...d,recalled:true},{...c,mode:'all'},now);}add(d,c,now=Date.now()){if(!accepts(d,c)){if(!d.localTest)this.pendingItems.push({...d,receivedAt:now});return false;}const key='nick:'+d.name;const group=this.groups.get(key)||[];group.push({...d,at:now,serial:++this.serial});this.groups.set(key,group);return true;}prune(c,now=Date.now()){if(!c.seconds)return;for(const [k,g] of this.groups){const kept=g.filter(d=>now-d.at<c.seconds*1000);if(kept.length)this.groups.set(k,kept);else this.groups.delete(k);}}}
- globalThis.DonationTags={donation,signature,url,customImage,normalize,repeatItems,displayItems,accepts,Board,localTest,clearTests};
+ function previewBoard(c){
+ const b=new Board(),featured=c.featuredNames.split(/[,\n]+/).map(s=>s.trim()).filter(Boolean),names=[featured[0]||c.custom[0]?.key||'지정 인물 예시',featured[1]||'지정 인물 예시 2','일반 후원자 예시','일반 후원자 예시 2'];
+ const exact=c.exact.split(/[,\s]+/).map(Number).filter(n=>Number.isSafeInteger(n)&&n>0),counts=[...new Set([c.min,...exact,c.min+100,c.min+200].filter(n=>accepts({count:n},c)))];
+ const amount=i=>counts[i%counts.length]||c.min;
+ for(const [name,index] of [[names[0],0],[names[1],1],[names[2],0],[names[2],1],[names[2],2],[names[3],1]])b.add({name,count:amount(index),image:'',sample:true,localTest:true},{...c,mode:'all'});
+ for(const items of b.groups.values())for(const d of items)d.serial-=100;
+ return b;
+ }
+ globalThis.DonationTags={previewBoard,donation,signature,url,customImage,normalize,repeatItems,displayItems,accepts,Board,localTest,clearTests};
 })();
