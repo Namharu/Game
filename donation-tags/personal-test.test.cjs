@@ -1,7 +1,8 @@
+require('./core.js');
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 require('./local-images.js');require('./auto-file.js');
 const testCode='/* Local development only. This file is excluded from GitHub. */\nglobalThis.LocalDonationTest = () => {};';
-global.fetch=async p=>({ok:true,text:async()=>p==='local-test.js'?testCode:fs.readFileSync(path.join(__dirname,p),'utf8')});
+global.fetch=async p=>({ok:true,text:async()=>p==='local-test.js'?testCode:fs.readFileSync(path.join(__dirname,p),'utf8'),arrayBuffer:async()=>{const b=fs.readFileSync(path.join(__dirname,p));return b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength);}});
 (async()=>{
  global.location={hostname:'localhost'};
  let saved=await DonationLocal.bundle({min:100},'');

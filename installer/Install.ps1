@@ -32,7 +32,7 @@ try {
   $taskLink.Arguments='-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "'+(Join-Path $taskInstall 'donation-tags\Control-Autostart.ps1')+'"'
   $taskLink.WindowStyle=7;$taskLink.Save()
  }
- if(-not $NoStart){& (Join-Path $taskInstall 'donation-tags\Control-Autostart.ps1');Start-Process 'https://namharu.github.io/Game/donation-tags/'}
+ if(-not $NoStart){& (Join-Path $taskInstall 'donation-tags\Control-Autostart.ps1');Start-Process 'http://127.0.0.1:8880/donation-tags/'}
  Write-Host ('Installation complete. Register this local file in OBS once: '+$taskOutputFile) -ForegroundColor Green
 } catch {Write-Host ('Installation failed: '+$_.Exception.Message) -ForegroundColor Red;Write-Host 'Extract the entire installation ZIP and run Install.cmd again. No separate Node.js download is required.';exit 1}
 

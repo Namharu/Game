@@ -15,3 +15,9 @@ const scaled=D.normalize({positions:{'m:1':{x:.2,y:.3,scale:.75},'g:nick:A':{x:0
 assert.equal(D.normalize().outputWidth,1920);assert.equal(D.normalize().outputHeight,1080);assert.equal(D.normalize({outputWidth:1000}).outputWidth,1000);
 for(const zoom of [.25,.5,1]){const controller=Object.create(P.Controller.prototype);controller.root={dataset:{viewScale:String(zoom)},clientWidth:984,clientHeight:1064};let stored;controller.commit=(key,value)=>stored=value;const el={dataset:{placeKey:'m:1',userScale:'1'},style:{left:'392px',top:'432px'},getBoundingClientRect:()=>({left:0,top:0,right:200*zoom,bottom:200*zoom,width:200*zoom,height:200*zoom})};controller.store(el);assert.equal(stored.x,.5);assert.equal(stored.y,.5);}
 console.log('PASS preview scaling preserves OBS coordinates and configured resolution');
+
+assert.equal(P.snap({x:306,y:100,width:100,height:100},area,[other]).x,300);
+assert.equal(P.snap({x:94,y:100,width:100,height:100},area,[other]).x,100);
+assert.equal(P.snap({x:306,y:100,width:100,height:100},area,[other],false).x,306);
+assert.equal(D.normalize({snapMode:'free'}).snapMode,'free');
+console.log('PASS zero-gap magnetic neighbours and free movement');
